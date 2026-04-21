@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header" style="justify-content: center;">
+    <h2>Post a New Internship</h2>
+</div>
+
+<form method="post" style="max-width: 600px;">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label>Job Title*</label>
+        <input type="text" name="title" class="form-control" required placeholder="e.g. Software Engineering Intern">
+    </div>
+    
+    <div class="form-group">
+        <label>Location*</label>
+        <input type="text" name="location" class="form-control" required placeholder="e.g. Remote, San Francisco, CA">
+    </div>
+    
+    <div class="form-group">
+        <label>Stipend</label>
+        <input type="text" name="stipend" class="form-control" placeholder="e.g. $5000/month or Unpaid">
+    </div>
+    
+    <div class="form-group">
+        <label>Application Deadline*</label>
+        <input type="date" name="deadline" class="form-control" required>
+    </div>
+    
+    <div class="form-group">
+        <label>Required Skills (Comma separated)</label>
+        <input type="text" name="skills" class="form-control" placeholder="e.g. Python, SQL, React">
+        <small style="color: var(--text-muted); display: block; margin-top: 5px;">We will notify students whose skills match these automatically!</small>
+    </div>
+    
+    <div class="form-group">
+        <label>Job Description*</label>
+        <textarea name="description" class="form-control" required rows="6" placeholder="Describe the responsibilities, requirements, and what the intern will learn..."></textarea>
+    </div>
+    
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Post Internship</button>
+</form>
+{% endblock %}

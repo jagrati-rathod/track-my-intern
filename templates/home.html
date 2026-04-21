@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="hero" style="border-radius: 12px; margin-bottom: 40px;">
+    <h1>Launch Your Career with TrackMyIntern</h1>
+    <p>The smartest way for students to find internships and recruiters to discover top talent.</p>
+    {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:register' %}" class="btn btn-secondary" style="margin-right: 15px;">Get Started</a>
+        <a href="{% url 'jobs:list' %}" class="btn" style="background: rgba(255,255,255,0.2); color: white; border: 1px solid white;">Browse Jobs</a>
+    {% else %}
+        <a href="{% url 'jobs:list' %}" class="btn btn-secondary">Explore Opportunities</a>
+    {% endif %}
+</div>
+
+<div class="grid" style="margin-top: 50px; text-align: center;">
+    <div class="card">
+        <h3 class="card-title">For Students</h3>
+        <p class="card-meta">Create a professional profile, upload your resume, and apply to top internships with just one click.</p>
+    </div>
+    <div class="card">
+        <h3 class="card-title">For Recruiters</h3>
+        <p class="card-meta">Post internship opportunities, filter candidates by skills, and manage applications seamlessly.</p>
+    </div>
+    <div class="card">
+        <h3 class="card-title">Smart Notifications</h3>
+        <p class="card-meta">Get instantly notified when a new job matches your skill set. Never miss an opportunity.</p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Recruiter Dashboard</h2>
+    <a href="{% url 'jobs:create' %}" class="btn btn-primary">Post New Job</a>
+</div>
+
+<div class="grid" style="margin-top: 20px;">
+    {% for job in jobs %}
+    <div class="card" style="grid-column: 1 / -1;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+            <div>
+                <h3 class="card-title">{{ job.title }}</h3>
+                <p class="card-meta">Posted on {{ job.created_at|date:"M d, Y" }} | {{ job.applications.count }} Applicants</p>
+            </div>
+            <a href="{% url 'jobs:detail' job.id %}" class="btn btn-secondary">View Job Page</a>
+        </div>
+        
+        <div class="table-container" style="box-shadow: none; border: 1px solid var(--border-color); margin-top: 0;">
+            {% if job.applications.all %}
+            <table>
+                <thead style="background: var(--background-light);">
+                    <tr>
+                        <th>Applicant Name</th>
+                        <th>College</th>
+                        <th>Applied On</th>
+                        <th>Resume</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in job.applications.all %}
+                    <tr>
+                        <td style="font-weight: 500;">{{ app.student.get_full_name|default:app.student.username }}</td>
+                        <td>{{ app.student.student_profile.college|default:"Not specified" }}</td>
+                        <td>{{ app.applied_at|date:"M d, Y" }}</td>
+                        <td>
+                            {% if app.student.student_profile.resume %}
+                                <a href="{{ app.student.student_profile.resume.url }}" target="_blank" style="font-weight: 600;">View PDF</a>
+                            {% else %}
+                                <span style="color: var(--text-muted);">No Resume</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge status-{{ app.status|lower|cut:' ' }}">{{ app.status }}</span>
+                        </td>
+                        <td>
+                            <form action="{% url 'applications:update_status' app.id %}" method="post" style="box-shadow: none; padding: 0; background: transparent; margin: 0; max-width: none; display: flex; gap: 10px;">
+                                {% csrf_token %}
+                                <select name="status" class="form-control" style="padding: 6px; width: 140px; font-size: 0.9rem;" onchange="this.form.submit()">
+                                    <option value="Applied" {% if app.status == 'Applied' %}selected{% endif %}>Applied</option>
+                                    <option value="Under Review" {% if app.status == 'Under Review' %}selected{% endif %}>Under Review</option>
+                                    <option value="Accepted" {% if app.status == 'Accepted' %}selected{% endif %}>Accepted</option>
+                                    <option value="Rejected" {% if app.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p style="padding: 20px; text-align: center; color: var(--text-muted); margin: 0;">No applications received yet.</p>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; background: white; border-radius: 10px;">
+        <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 20px;">You haven't posted any jobs yet.</p>
+        <a href="{% url 'jobs:create' %}" class="btn btn-primary">Create Your First Job Post</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

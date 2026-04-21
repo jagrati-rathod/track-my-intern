@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <a href="{% url 'jobs:list' %}" class="btn btn-secondary">&larr; Back to Jobs</a>
+</div>
+
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: var(--box-shadow); margin-bottom: 40px;">
+    <h1 style="color: var(--primary-color); margin-bottom: 10px;">{{ job.title }}</h1>
+    
+    <div style="display: flex; gap: 20px; color: var(--text-muted); margin-bottom: 25px; flex-wrap: wrap;">
+        <span><strong>Location:</strong> {{ job.location }}</span>
+        <span><strong>Stipend:</strong> {{ job.stipend|default:"Unpaid" }}</span>
+        <span><strong>Deadline:</strong> {{ job.deadline }}</span>
+        <span><strong>Posted by:</strong> {{ job.recruiter.get_full_name|default:job.recruiter.username }}</span>
+        <span><strong>Posted on:</strong> {{ job.created_at|date:"M d, Y" }}</span>
+    </div>
+
+    <div style="margin-bottom: 25px;">
+        <h3 style="margin-bottom: 10px;">Required Skills</h3>
+        {% for skill in job.skills.all %}
+            <span class="badge">{{ skill.name }}</span>
+        {% empty %}
+            <span style="color: var(--text-muted);">None specified</span>
+        {% endfor %}
+    </div>
+
+    <h3 style="margin-bottom: 10px;">Description</h3>
+    <div style="line-height: 1.8; color: var(--text-dark); margin-bottom: 30px;">
+        {{ job.description|linebreaks }}
+    </div>
+
+    {% if user.is_authenticated %}
+        {% if user.role == 'student' %}
+            {% if has_applied %}
+                <button class="btn" style="background: #e2e8f0; color: #64748b; cursor: not-allowed;" disabled>Already Applied</button>
+                <a href="{% url 'applications:dashboard' %}" class="btn btn-secondary" style="margin-left: 10px;">Track Status</a>
+            {% else %}
+                <form action="{% url 'applications:apply' job.id %}" method="post" style="box-shadow: none; padding: 0; background: transparent; margin: 0; max-width: none; display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary" onclick="return confirm('Are you sure you want to apply? Your profile resume will be attached.')">Apply Now</button>
+                </form>
+            {% endif %}
+        {% elif user.role == 'recruiter' and job.recruiter == user %}
+            <a href="{% url 'applications:recruiter_dashboard' %}" class="btn btn-secondary">Manage Applications</a>
+        {% endif %}
+    {% else %}
+        <p style="color: var(--text-muted); background: var(--secondary-color); padding: 15px; border-radius: 6px; display: inline-block;">
+            <a href="{% url 'accounts:login' %}" style="font-weight: 600;">Login as a student</a> to apply for this internship.
+        </p>
+    {% endif %}
+</div>
+{% endblock %}

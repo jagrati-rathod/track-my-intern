@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h2>My Profile</h2>
+</div>
+
+<div class="sidebar-layout">
+    <div class="sidebar">
+        <h3 style="margin-bottom: 15px;">Profile Details</h3>
+        <p><strong>Name:</strong> {{ user.get_full_name|default:user.username }}</p>
+        <p><strong>Email:</strong> {{ user.email }}</p>
+        <p><strong>Role:</strong> {{ user.get_role_display }}</p>
+        <hr style="margin: 15px 0; border: 0; border-top: 1px solid var(--border-color);">
+        {% if profile.resume %}
+            <a href="{{ profile.resume.url }}" target="_blank" class="btn btn-secondary" style="display: block; width: 100%;">View Current Resume</a>
+        {% else %}
+            <p style="color: var(--danger); font-size: 0.9rem;">No resume uploaded.</p>
+        {% endif %}
+    </div>
+
+    <div>
+        <form method="post" enctype="multipart/form-data" style="max-width: 100%; margin: 0;">
+            <h3 style="margin-bottom: 20px;">Update Information</h3>
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>College/University</label>
+                <input type="text" name="college" class="form-control" value="{{ profile.college|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label>Graduation Year</label>
+                <input type="number" name="graduation_year" class="form-control" value="{{ profile.graduation_year|default:'' }}">
+            </div>
+            
+            <div class="form-group">
+                <label>Skills (Comma separated)</label>
+                <input type="text" name="skills" class="form-control" value="{{ current_skills }}" placeholder="e.g. Python, Django, React">
+            </div>
+            
+            <div class="form-group">
+                <label>Upload Resume (PDF)</label>
+                <input type="file" name="resume" accept="application/pdf" class="form-control" style="padding: 6px;">
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
